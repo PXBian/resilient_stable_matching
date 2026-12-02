@@ -1,9 +1,9 @@
 #ifndef GRAPH_H
 #define GRAPH_H
 
+#include "resilience.h"
+
 #ifdef __cplusplus
-extern "C" {
-#endif
 
 
 #include <algorithm>
@@ -102,8 +102,6 @@ private:
     std::unordered_map<int, std::vector<Edge>> adj_;
 };
 
-#ifdef __cplusplus
-}
-#endif
+#endif // __cplusplus
 
 #endif // GRAPH_H

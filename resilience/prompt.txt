@@ -1,0 +1,14 @@
+This code contains functions to compute the Rotation Digraph, the Linking Pair Network, the Girl Path Graph and the resilience via the Maximum Disjoint Matchings.
+We need all of them to become as consistent as possible with each other, and to be optimized. 
+
+We need an implementation for a 0-1 BFS and for a minimum cost tau-flow algorithm (the fastest known in practice).
+Both implementations should be compatible with LinkingPairNetwork and GirlPathGraph.
+
+Finally, we need a function that implements the following heuristic, called tau_resilience_heuristic, that takes as input a RotationDigraph struct (with the pairs list properly computed) and an integer tau.
+For every man m the function should compute s(m), i.e. the amount of stable pairs featuring m, and compute h_m as the sum of the tau smallest values of s(m). 
+Then it should compute h_w in the same way but with women. 
+Finally it should output the smallest value between the two.
+
+Everything must be compatible with C.
+
+Include a new file named "ai_readme.txt" summarizing the changes and explaining the new API for the human in charge of running the experiments.

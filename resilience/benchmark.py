@@ -5,7 +5,7 @@ import sys
 SOURCE_FILE = "benchmark.cpp"    
 EXECUTABLE = "benchmark_exec"   
 CSV_FILE = "measurements_mac.csv"  
-LIBRARY_PATH = "target/release"
+LIBRARY_PATH = "build"
 LIBRARY_NAME = "resilience"
 LIST_N = [100]#, 200, 400, 800]#, 1600, 3200, 6400]
 LIST_SEED = [0]#, 1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -16,10 +16,10 @@ def initialization():
     if not os.path.exists(SOURCE_FILE):
         sys.exit(1)
     try:
-        subprocess.run(["cargo", "build", "--release"], check=True)
+        subprocess.run(["make", "build/libresilience.a"], check=True)
         print("Library compiled successfully.")
         compile_key = "clang++" if sys.platform == "darwin" else "g++"
-        subprocess.run([compile_key, "-O3", SOURCE_FILE, "-L"+LIBRARY_PATH, "-l"+LIBRARY_NAME, "-o", EXECUTABLE], check=True)
+        subprocess.run([compile_key, "-O3", SOURCE_FILE, LIBRARY_PATH+"/libresilience.a", "-o", EXECUTABLE], check=True)
         print("Benchmark executable compiled successfully.")
     except subprocess.CalledProcessError:
         sys.exit(1)
@@ -50,4 +50,4 @@ if __name__ == "__main__":
     initialization()
     print(f"Starting benchmark...")
     run_tests()
-    print("\nBenchmark completed! Results in 'measurements.csv'.")
+    print("\nBenchmark completed! Results in 'measurements_mac.csv'.")
