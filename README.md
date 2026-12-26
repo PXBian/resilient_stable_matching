@@ -9,7 +9,6 @@ This repository contains the implementations used in our experimental evaluation
 - A C++17-compatible compiler
 - GNU Make
 - [CMake](https://cmake.org/) 3.13 or later
-- Bash and GNU Time (`/usr/bin/time`) for the experiment scripts
 
 ## Setup
 
@@ -23,7 +22,7 @@ sh pre-install.sh
 
 The full experimental datasets are available [here](https://u-drive.unipi.it/index.php/s/rfK2HCcXPJJLtjW).
 
-Place the files in `data/` as `<prefix>_<n>_instance.txt` or `<prefix>_<n>_instance.txt.gz`, where `<n>` is the number of agents on each side. The experiment scripts use the following prefixes.
+Files are named `<prefix>_<n>_instance.txt` or `<prefix>_<n>_instance.txt.gz`, where `<n>` is the number of agents on each side.
 
 | File prefix | Dataset |
 |---|---|
@@ -63,7 +62,7 @@ An instance with $n$ agents on each side contains $2n+1$ lines.
 
 The repository includes `updated/examples/profile7.txt`, for which $n=7$.
 
-The experimental datasets omit the first line. The scripts prepend $n$ automatically.
+The experimental datasets omit the first line. Decompress any `.gz` files and add $n$ as the first line before running the programs.
 
 ## Usage
 
@@ -76,15 +75,6 @@ Run an implementation with the arguments listed above.
 
 - `<input_file>` is the path to the preference instance.
 - `<tau>` is an integer threshold with `1 <= tau <= n`. Use `1` for RPP.
-
-Run the full experiments with
-
-```bash
-bash whole_performance_large.sh          # All methods, value only
-bash whole_performance_large_witness.sh  # RPP and FFK with witnesses
-```
-
-Results are written to `output_benchmark_large/run_*/runs.csv`.
 
 ## Examples Using the Test Case
 
