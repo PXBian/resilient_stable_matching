@@ -1,5 +1,3 @@
 {
-    "files.associations": {
-        "iostream": "cpp"
-    }
+    "cmake.sourceDirectory": "${workspaceFolder}/build/lemon-1.3.1"
 }

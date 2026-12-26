@@ -1,7 +1,0 @@
-/target
-/test_exec
-/measurements.csv
-/build/
-/benchmark_exec
-/measurements_mac.csv
-__pycache__/

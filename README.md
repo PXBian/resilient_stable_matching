@@ -1,51 +1,52 @@
-# Preference Resilience for Stable Matching
+# Preference Resilience for Stable Matchings
 
 This repository contains the implementations used in our experimental evaluation of RPP and $\tau$-RPP.
 
 ## Requirements
 
 - GNU/Linux
+- A C11-compatible compiler
 - A C++17-compatible compiler
 - GNU Make
-- [Rust and Cargo](https://www.rust-lang.org/tools/install)
-- [CMake](https://cmake.org/)
+- [CMake](https://cmake.org/) 3.13 or later
+- Bash and GNU Time (`/usr/bin/time`) for the experiment scripts
 
 ## Setup
 
-Build LEMON 1.3.1 from the included archive:
+The Makefile builds LEMON 1.3.1 automatically from the included archive. To build it separately, run
 
 ```bash
 sh pre-install.sh
 ```
 
-The Rust library in `rotation_poset/` is built automatically by the Makefile.
-
 ## Experimental Data
 
-The full experimental datasets used in our experiments are available [here](https://u-drive.unipi.it/index.php/s/rfK2HCcXPJJLtjW).
+The full experimental datasets are available [here](https://u-drive.unipi.it/index.php/s/rfK2HCcXPJJLtjW).
 
-Files are named `<prefix>_<n>_instance.txt`, where `<n>` is the number of agents on each side. The file prefixes correspond to the dataset names used in the paper as follows:
+Place the files in `data/` as `<prefix>_<n>_instance.txt` or `<prefix>_<n>_instance.txt.gz`, where `<n>` is the number of agents on each side. The experiment scripts use the following prefixes.
 
 | File prefix | Dataset |
 |---|---|
 | `FOOD` | Food |
 | `BIKE` | Bike |
-| `TAXI` | Taxi |
+| `TAXI_new` | Taxi |
 | `RAP` | RAP |
-| `ADM` | NOR |
+| `ADM_new` | NOR |
 | `random` | Hard |
 
 ## Implementations
 
-| Algorithm | Source and binary | Build target | Arguments |
-|---|---|---|---|
-| RPP-SSP / $\tau$-RPP-SSP | `ssp_dijkstra.cpp` / `ssp_dijkstra` | `make ssp_dijkstra` | `<input_file> <n> <tau>` |
-| RPP-LCS / $\tau$-RPP-LCS | `capacity_scaling.cpp` / `capacity_scaling` | `make capacity_scaling` | `<input_file> <n> <tau>` |
-| RPP-LNS / $\tau$-RPP-LNS | `network_simplex.cpp` / `network_simplex` | `make network_simplex` | `<input_file> <n> <tau>` |
-| $\tau$-RPP-H | `heuristic.cpp` / `heuristic` | `make heuristic` | `<input_file> <n> <tau>` |
-| FFK | `competitor.cpp` / `competitor` | `make competitor` | `<input_file> <n>` |
+| Algorithm | Build target | Arguments |
+|---|---|---|
+| RPP | `make -C updated build/experiment` | `lpn 1 <input_file> bfs` |
+| FFK | `make -C updated build/experiment` | `gpg 1 <input_file> bfs` |
+| GPNP | `make -C updated build/experiment` | `packing 1 <input_file>` |
+| $\tau$-RPP-PD | `make -C updated build/experiment` | `lpn <tau> <input_file> pd` |
+| $\tau$-RPP-SCALING | `make -C updated build/experiment` | `lpn <tau> <input_file> scaling` |
+| $\tau$-RPP-LNS | `make -C updated build/experiment_cpp` | `lpn <tau> <input_file> lns` |
+| $\tau$-RPP-H | `make -C updated build/experiment` | `heuristic <tau> <input_file>` |
 
-Build every implementation with:
+Build every implementation from the repository root with
 
 ```bash
 make
@@ -53,62 +54,59 @@ make
 
 ## Input Format
 
-An instance with $n$ agents on each side contains $2n$ lines:
+An instance with $n$ agents on each side contains $2n+1$ lines.
 
-- The first $n$ lines contain the preference lists of the first side.
-- The next $n$ lines contain the preference lists of the second side.
-- Each line is a permutation of `0, 1, ..., n-1`, ordered from most preferred to least preferred.
+- The first line contains $n$.
+- The next $n$ lines contain the preference lists of the first side.
+- The last $n$ lines contain the preference lists of the second side.
+- Each list is a permutation of `0, 1, ..., n-1`, ordered from most preferred to least preferred.
 
-The repository includes `data/test_case.txt`, for which $n=7$.
+The repository includes `updated/examples/profile7.txt`, for which $n=7$.
+
+The experimental datasets omit the first line. The scripts prepend $n$ automatically.
 
 ## Usage
 
-Run an RPP or $\tau$-RPP implementation with:
+Run an implementation with the arguments listed above.
 
 ```bash
-./ssp_dijkstra <input_file> <n> <tau>
-./capacity_scaling <input_file> <n> <tau>
-./network_simplex <input_file> <n> <tau>
-./heuristic <input_file> <n> <tau>
+./updated/build/experiment <arguments>
+./updated/build/experiment_cpp <arguments>
 ```
 
-Parameters:
+- `<input_file>` is the path to the preference instance.
+- `<tau>` is an integer threshold with `1 <= tau <= n`. Use `1` for RPP.
 
-- `<input_file>`: path to the preference instance.
-- `<n>`: number of agents on each side.
-- `<tau>`: integer threshold with `1 <= tau <= n`; use `1` for RPP.
-
-FFK only supports RPP:
+Run the full experiments with
 
 ```bash
-./competitor <input_file> <n>
+bash whole_performance_large.sh          # All methods, value only
+bash whole_performance_large_witness.sh  # RPP and FFK with witnesses
 ```
+
+Results are written to `output_benchmark_large/run_*/runs.csv`.
 
 ## Examples Using the Test Case
 
-Build and run all implementations for RPP:
+Build and run all implementations for RPP.
 
 ```bash
 make
-./ssp_dijkstra data/test_case.txt 7 1
-./capacity_scaling data/test_case.txt 7 1
-./network_simplex data/test_case.txt 7 1
-./heuristic data/test_case.txt 7 1
-./competitor data/test_case.txt 7
+./updated/build/experiment lpn 1 updated/examples/profile7.txt bfs
+./updated/build/experiment gpg 1 updated/examples/profile7.txt bfs
+./updated/build/experiment packing 1 updated/examples/profile7.txt
 ```
 
-
-Run the four $\tau$-RPP implementations with $\tau=3$:
+Run the four $\tau$-RPP implementations with $\tau=6$.
 
 ```bash
-./ssp_dijkstra data/test_case.txt 7 3
-./capacity_scaling data/test_case.txt 7 3
-./network_simplex data/test_case.txt 7 3
-./heuristic data/test_case.txt 7 3
+./updated/build/experiment lpn 6 updated/examples/profile7.txt pd
+./updated/build/experiment lpn 6 updated/examples/profile7.txt scaling
+./updated/build/experiment_cpp lpn 6 updated/examples/profile7.txt lns
+./updated/build/experiment heuristic 6 updated/examples/profile7.txt
 ```
 
-
-Remove the compiled binaries with:
+Remove the compiled binaries with
 
 ```bash
 make clean

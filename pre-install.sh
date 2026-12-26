@@ -1,27 +1,16 @@
-#! /bin/sh
-set -e
-
-# 1. 解压源码
-tar -xzf lemon-1.3.1.tar.gz
-cd lemon-1.3.1
-
-# 2. 建 build 目录
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+src=build/lemon-1.3.1
 mkdir -p build
-cd build
+tar -xzf lemon-1.3.1.tar.gz -C build
 
-# 注意：这里需要 cmake，可先在 HPC 上 module load cmake
-# 3. 配置安装前缀到当前 build 目录下的 liblemon
-cmake -DCMAKE_BUILD_TYPE=Release \
-      -DCMAKE_INSTALL_PREFIX="$(pwd)"/liblemon ..
+# CMake 4 dropped support for LEMON's old policy settings.
+sed -i -e 's/^CMAKE_MINIMUM_REQUIRED(VERSION 2.8)$/CMAKE_MINIMUM_REQUIRED(VERSION 3.13)/' \
+       -e '/^CMAKE_POLICY(SET CMP0048 OLD)$/d' "$src/CMakeLists.txt"
 
-# 4. 编译和安装到 liblemon/
-make -j4
-make install
-
-# 5. 把 liblemon 挪到项目根目录，和 libsdsl 一样
-cd ..
-mv build/liblemon ../..
-
-# 6. 回到项目根目录
-cd ..
-echo "LEMON has been installed to $(pwd)/liblemon"
+cmake -S "$src" -B "$src/build" -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_CXX_STANDARD=17 -DBUILD_SHARED_LIBS=OFF \
+    -DLEMON_ENABLE_GLPK=NO -DLEMON_ENABLE_ILOG=NO \
+    -DLEMON_ENABLE_COIN=NO -DLEMON_ENABLE_SOPLEX=NO
+cmake --build "$src/build" --target lemon

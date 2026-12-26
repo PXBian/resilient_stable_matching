@@ -1,3 +1,7 @@
-
+/.local/
+/build/
+/output_benchmark*/
+/data/*_instance.txt
+.DS_Store
 __pycache__/
 *.pyc
