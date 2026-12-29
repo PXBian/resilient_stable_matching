@@ -45,11 +45,7 @@ Files are named `<prefix>_<n>_instance.txt` or `<prefix>_<n>_instance.txt.gz`, w
 | $\tau$-RPP-LNS | `make -C updated build/experiment_cpp` | `lpn <tau> <input_file> lns` |
 | $\tau$-RPP-H | `make -C updated build/experiment` | `heuristic <tau> <input_file>` |
 
-Build every implementation from the repository root with
-
-```bash
-make
-```
+From the repository root, run `make` for complete preferences or `make -C incomplete` for incomplete preferences.
 
 ## Input Format
 
@@ -58,15 +54,16 @@ An instance with $n$ agents on each side contains $2n+1$ lines.
 - The first line contains $n$.
 - The next $n$ lines contain the preference lists of the first side.
 - The last $n$ lines contain the preference lists of the second side.
-- Each list is a permutation of `0, 1, ..., n-1`, ordered from most preferred to least preferred.
+- List distinct partner IDs in the range `0` to `n-1`, most preferred first. Complete lists contain every ID exactly once.
+- Incomplete lists may omit partners. Use `-` for an empty list. If the sides differ in size, pad the smaller side with empty lists.
 
 The repository includes `updated/examples/profile7.txt`, for which $n=7$.
 
-The experimental datasets omit the first line. Decompress any `.gz` files and add $n$ as the first line before running the programs.
+The downloaded complete datasets omit the first line. Decompress any `.gz` files and prepend $n$. The files in `incomplete/data/` already include $n$.
 
 ## Usage
 
-Run an implementation with the arguments listed above.
+Use the arguments listed above. For incomplete preferences, replace `updated/` with `incomplete/` in the commands below.
 
 ```bash
 ./updated/build/experiment <arguments>
@@ -74,7 +71,8 @@ Run an implementation with the arguments listed above.
 ```
 
 - `<input_file>` is the path to the preference instance.
-- `<tau>` is an integer threshold with `1 <= tau <= n`. Use `1` for RPP.
+- `<tau>` is an integer from `1` to the number of pairs in a stable matching ($n$ for complete preferences). Use `1` for RPP.
+- For RPP, FFK, and the three exact $\tau$-RPP solvers, append `--witness` to compute a minimum witness set and report its size and extraction time. Use `--witness=<file>` to also save the pairs.
 
 ## Examples Using the Test Case
 
@@ -96,8 +94,24 @@ Run the four $\tau$-RPP implementations with $\tau=6$.
 ./updated/build/experiment heuristic 6 updated/examples/profile7.txt
 ```
 
+Run RPP, FFK, and $\tau$-RPP-LNS with witness recovery.
+
+```bash
+./updated/build/experiment lpn 1 updated/examples/profile7.txt bfs --witness=rpp.txt
+./updated/build/experiment gpg 1 updated/examples/profile7.txt bfs --witness=ffk.txt
+./updated/build/experiment_cpp lpn 6 updated/examples/profile7.txt lns --witness=tau_rpp.txt
+```
+
+Run $\tau$-RPP on the incomplete example with $\tau=2$.
+
+```bash
+make -C incomplete
+./incomplete/build/experiment_cpp lpn 2 incomplete/examples/incomplete.txt lns
+```
+
 Remove the compiled binaries with
 
 ```bash
 make clean
+make -C incomplete clean
 ```
