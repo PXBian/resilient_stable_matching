@@ -2,6 +2,8 @@
 
 This repository contains the implementations used in our experimental evaluation of RPP and $\tau$-RPP.
 
+[Extended version of the paper (PDF)](Preference%20Resilience%20for%20Stable%20Matchings_extended.pdf)
+
 ## Requirements
 
 - GNU/Linux
@@ -20,7 +22,7 @@ sh pre-install.sh
 
 ## Experimental Data
 
-The full experimental datasets are available [here](https://u-drive.unipi.it/index.php/s/rfK2HCcXPJJLtjW).
+The datasets with complete preferences are available [here](https://u-drive.unipi.it/index.php/s/rfK2HCcXPJJLtjW).
 
 Files are named `<prefix>_<n>_instance.txt` or `<prefix>_<n>_instance.txt.gz`, where `<n>` is the number of agents on each side.
 
@@ -32,6 +34,9 @@ Files are named `<prefix>_<n>_instance.txt` or `<prefix>_<n>_instance.txt.gz`, w
 | `RAP` | RAP |
 | `ADM_new` | NOR |
 | `random` | Hard |
+
+The data and scripts for the incomplete preference experiments on Hard and LibimSeTi are available [here](https://www.dropbox.com/scl/fo/h5jpe7mbg99xq80aku2lc/AJFusr5L4zZf4FdsdWi3tIQ?rlkey=i2brjg9etxysvz2cbwpgseolm&st=uzyl9613&dl=0).
+
 
 ## Implementations
 
@@ -59,7 +64,7 @@ An instance with $n$ agents on each side contains $2n+1$ lines.
 
 The repository includes `updated/examples/profile7.txt`, for which $n=7$.
 
-The downloaded complete datasets omit the first line. Decompress any `.gz` files and prepend $n$. The files in `incomplete/data/` already include $n$.
+The downloaded complete datasets omit the first line. Decompress any `.gz` files and prepend $n$.
 
 ## Usage
 
